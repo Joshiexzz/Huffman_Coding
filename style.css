@@ -1,0 +1,282 @@
+/* Page */
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #14231a; /* shown if the picture can't load */
+    background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #fff;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    background-color: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+    max-width: 900px;
+    width: calc(100% - 40px);
+    margin: 20px;
+}
+
+h1 {
+    font-size: 2.5em;
+    line-height: 1.2;
+    margin: 0 0 10px;
+}
+
+h2 {
+    font-size: 1.3em;
+    margin: 36px 0 8px;
+}
+
+p {
+    font-weight: 300;
+    margin: 0 0 16px;
+}
+
+.note {
+    font-size: 0.9em;
+    color: #cfd8d1;
+    margin: 20px 0 0;
+}
+
+a {
+    color: #7ddc82;
+}
+
+/* Buttons */
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.button,
+.steps button {
+    display: inline-block;
+    background-color: #2e7d32;
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 28px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover,
+.steps button:hover:not(:disabled) {
+    background-color: #388e3c;
+}
+
+.link-button {
+    background: none;
+    border: none;
+    padding: 4px 6px;
+    color: #7ddc82;
+    text-decoration: underline;
+}
+
+:focus-visible,
+.hidden-input:focus-visible + label {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 24px 0;
+}
+
+.tabs button {
+    background: none;
+    color: #fff;
+    border: 1px solid #6b7d70;
+    border-radius: 50px;
+    padding: 8px 20px;
+}
+
+.tabs button[aria-pressed="true"] {
+    background-color: #fff;
+    border-color: #fff;
+    color: #14231a;
+}
+
+/* File panels */
+.hidden-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.drop-zone {
+    border: 2px dashed #6b7d70;
+    border-radius: 14px;
+    padding: 36px 20px;
+    text-align: center;
+}
+
+.drop-zone.dragging {
+    border-color: #7ddc82;
+    background-color: rgba(125, 220, 130, 0.12);
+}
+
+.drop-zone p {
+    margin: 14px 0 0;
+}
+
+.result {
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.result:not(:empty) {
+    margin-top: 24px;
+}
+
+.result .headline {
+    font-size: 1.4em;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.loader {
+    border: 5px solid #f3f3f3;
+    border-top-color: #4CAF50;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    animation: spin 1s linear infinite;
+    margin: 24px auto 0;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Learning panel */
+textarea {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 12px;
+    font: inherit;
+    border: none;
+    border-radius: 10px;
+    resize: vertical;
+}
+
+.steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.steps button {
+    padding: 8px 18px;
+}
+
+.steps button:disabled {
+    background-color: #3a463d;
+    color: #aab5ad;
+    cursor: default;
+}
+
+/* Two lines of space, so the tree doesn't jump between steps */
+#stepText {
+    min-height: 3em;
+    margin-bottom: 8px;
+}
+
+.scroll-box {
+    background-color: #f4f7f4;
+    color: #1c2a20;
+    border-radius: 10px;
+    padding: 12px;
+    overflow: auto;
+    max-height: 460px;
+}
+
+#tree svg {
+    display: block;
+    margin: 0 auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 6px 12px;
+    border-bottom: 1px solid #d5ddd6;
+}
+
+td:nth-child(3),
+.bits,
+code {
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.bits {
+    overflow-wrap: anywhere;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.bits span {
+    display: inline-block;
+    margin: 0 8px 4px 0;
+}
+
+/* Footer */
+.footer {
+    margin: 10px 0 24px;
+    padding: 12px 28px;
+    background-color: rgba(0, 0, 0, 0.8);
+    border-radius: 50px;
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 24px 18px;
+        width: calc(100% - 20px);
+        margin: 10px;
+    }
+
+    h1 {
+        font-size: 1.9em;
+    }
+
+    th,
+    td {
+        padding: 6px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loader {
+        animation-duration: 4s;
+    }
+}

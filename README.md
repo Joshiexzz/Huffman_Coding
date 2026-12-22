@@ -1,171 +1,112 @@
 # Huffman Coding
 
-A simple web-based file compression and decompression project using the **Huffman Coding algorithm**. The application allows users to upload a text file, compress it using Huffman encoding, view the generated Huffman codes, and download the decoded file.
+A web page that compresses any file with **Huffman coding** and shows how the algorithm works, step by step. Everything runs in the browser, so files are never uploaded anywhere.
 
-I built it as a course project for Data Structures and Algorithms (DSA). It puts a frequency map, a min heap and a binary tree to practical use.
+I built the first version as a course project for Data Structures and Algorithms (DSA). The heap, the tree, the encoder and the decoder are written from scratch in plain JavaScript, with no libraries.
 
 **[Try the live demo](https://joshiexzz.github.io/Huffman_Coding/)**
 
-![Huffman File Compression page showing the file sizes and generated codes](screenshot.png)
+![The learning tab, building the Huffman tree for the word mississippi](screenshot.png)
 
-## Features
+## What You Can Use It For
 
-* Upload text files
-* Calculate character frequencies
-* Build a Huffman Tree
-* Generate Huffman codes
-* Compress text into a `.huff` file
-* Show the original size, compressed size and percentage saved
-* Display generated Huffman codes
-* Works with any language, including Nepali (UTF-8)
-* Decode compressed data
-* Download the decoded text file
-* Runs directly in the web browser
+**Learn or teach Huffman coding**
 
-## Technologies Used
+* Type any text, in any language, and see its Huffman tree
+* Go through the tree one step at a time, to check homework or explain it in class
+* See each character's count, code and number of bits
+* Save the tree as a picture for a report or slides
 
-* HTML5
-* CSS3
-* JavaScript
-* FileReader API
-* Uint8Array
-* Blob API
+**Compress files**
 
-## Project Structure
+* Compress any type of file into a `.huff` file
+* Open a `.huff` file later, on any computer, and get the original back with its name
+* Get a warning if a `.huff` file is damaged
 
-```text
-Huffman_Coding/
-├── index.html
-├── huffman.js
-├── sample.txt
-├── sample-nepali.txt
-├── screenshot.png
-└── README.md
-```
+![The compress tab after compressing a text file](screenshot-compress.png)
 
-## How It Works
+## Results
 
-The application follows the standard Huffman Coding process:
+| File | Original | Compressed | Saved |
+| --- | --- | --- | --- |
+| `sample.txt` (English) | 3,221 bytes | 2,057 bytes | 36.1% |
+| `sample-nepali.txt` (Nepali) | 1,384 bytes | 869 bytes | 37.2% |
+| GNU GPL v3 licence text (English) | 35,149 bytes | 20,649 bytes | 41.3% |
+| A PNG picture | 892,377 bytes | 893,683 bytes | 0.1% larger |
 
-1. Read the uploaded text file.
-2. Calculate the frequency of each character.
-3. Store the characters in a Min Heap.
-4. Build the Huffman Tree by repeatedly combining the two nodes with the lowest frequencies.
-5. Generate binary Huffman codes by traversing the tree.
-6. Encode the original text using the generated codes.
-7. Pack the encoded bits into bytes.
-8. Store the Huffman codes and encoded data in a `.huff` file.
-9. Decode the compressed data when requested.
-10. Download the reconstructed text as a `.txt` file.
+**When to use ZIP instead:** ZIP also finds repeated words and phrases, so it usually makes files smaller than Huffman coding alone. For the licence text above, gzip, which uses the same method as ZIP, gets down to 12,124 bytes. JPG, PNG, MP4 and ZIP files are already compressed, so this tool can't shrink them much, if at all.
 
-The core implementation includes a frequency map, Min Heap, Huffman Tree, encoding, decoding, and metadata handling.
+## How to Use It
 
-## Usage
-
-### 1. Clone the Repository
+Open the [live demo](https://joshiexzz.github.io/Huffman_Coding/), or run it on your computer:
 
 ```bash
 git clone https://github.com/Joshiexzz/Huffman_Coding.git
 ```
 
-### 2. Open the Project
+Then open `index.html` in a browser. There is nothing to install.
 
-Open the project folder and run `index.html` in a web browser.
+* **Compress a file:** choose or drop a file, then download the `.huff` file. You can try `sample.txt` or `sample-nepali.txt`.
+* **Open a .huff file:** choose or drop it, then download the original.
+* **See how it works:** type some text and press **Start**, then **Next step**.
 
-You can also use **VS Code with Live Server**.
+## How It Works
 
-### 3. Compress a File
+1. Count how often each byte appears in the file.
+2. Put one node for each byte into a min heap, ordered by count.
+3. Take out the two nodes with the lowest counts, join them under a new node, and put that node back. Repeat until one node, the root, is left.
+4. Walk down the tree to get the codes. Left adds a 0 and right adds a 1, so common bytes get short codes.
+5. Replace each byte with its code and pack the bits into bytes.
 
-Click **Choose a file** and select a text file. You can use `sample.txt` or `sample-nepali.txt` from this repository.
+To decode, the program builds the same tree again, then follows the bits from the root to a leaf, one byte at a time.
 
-The application will:
-
-* Read the file
-* Generate Huffman codes
-* Compress the content
-* Download `compressed.huff`
-* Show how much smaller the file became
-* Display the generated Huffman codes
-
-### 4. Decode the File
-
-After compression, click **Download Decoded** to reconstruct and download the original text as `decoded.txt`.
-
-## Huffman Coding
-
-Huffman Coding is a **lossless data compression algorithm** that assigns shorter binary codes to frequently occurring characters and longer codes to less frequent characters.
-
-For example:
-
-```text
-Character    Frequency
-A            5
-B            3
-C            2
-D            1
-```
-
-The characters are organized into a Huffman Tree, from which the binary codes are generated.
-
-```text
-Left  → 0
-Right → 1
-```
+With `n` bytes in the file and `k` distinct bytes (at most 256), counting takes O(n) and building the tree takes O(k log k).
 
 ## The `.huff` File Format
 
-The codes are saved inside the compressed file, so it holds everything needed to decode it.
-
 | Part | Size | Purpose |
 | --- | --- | --- |
-| Code table length | 4 bytes | Length of the code table, counted in bytes |
-| Padding | 1 byte | Number of extra bits added to fill the last byte |
-| Code table | Varies | The Huffman codes, stored as JSON |
-| Encoded text | Varies | The compressed bits, packed into bytes |
+| `HUF2` | 4 bytes | Shows that the file was made by this tool |
+| Checksum (CRC-32) | 4 bytes | Finds damage in the file |
+| File name length | 2 bytes | Counted in bytes, not characters |
+| File name | Varies | The original name, in UTF-8 |
+| Number of distinct bytes | 2 bytes | From 0 to 256 |
+| Frequencies | 5 bytes each | The byte (1) and how often it appears (4) |
+| Encoded data | Varies | The compressed bits |
 
-The length is counted in bytes because one character can take more than one byte. A Nepali letter, for example, takes 3 bytes in UTF-8.
+The first version stored the codes as JSON and only worked with text. Storing the frequencies takes less space, and the page can still open those older files.
 
-## Results
+## Project Structure
 
-The compressed size includes the code table.
+```text
+Huffman_Coding/
+├── index.html              the page
+├── style.css               the design
+├── huffman.js              the algorithm and the .huff format
+├── app.js                  buttons, file handling and tree drawing
+├── tests.js                automatic tests
+├── sample.txt              English text to try
+├── sample-nepali.txt       Nepali text to try
+├── screenshot.png
+├── screenshot-compress.png
+└── README.md
+```
 
-| File | Original | Compressed | Saved |
-| --- | --- | --- | --- |
-| `sample.txt` (English) | 3,221 bytes | 2,627 bytes | 18.4% |
-| `sample-nepali.txt` (Nepali) | 1,384 bytes | 1,090 bytes | 21.2% |
-| GNU GPL v3 licence text (English) | 35,149 bytes | 21,463 bytes | 38.9% |
+## Tests
 
-Very small files can become larger, because the code table takes more space than the compression saves.
+With [Node.js](https://nodejs.org) installed, run:
 
-## Algorithm
+```bash
+node tests.js
+```
 
-The main components of the implementation are:
-
-* `buildFrequencyMap()`: calculates character frequencies.
-* `MinHeap`: manages nodes based on frequency.
-* `buildHuffmanTree()`: constructs the Huffman Tree.
-* `generateHuffmanCodes()`: generates binary codes.
-* `huffmanEncode()`: compresses the input text.
-* `huffmanDecode()`: reconstructs the original text.
-* `handleFileUpload()`: handles file input and compression.
-* `displayStats()`: shows the file sizes and percentage saved.
-* `downloadDecodedFile()`: creates the decoded text file.
+The 13 tests cover the heap, the codes, English and Nepali text, empty files, files with every possible byte, damaged files and files from the first version.
 
 ## Limitations
 
-* Designed for UTF-8 text files. Images, PDFs and other binary files will not decode correctly.
-* The page can only decode the file you just compressed. It cannot open a saved `.huff` file yet.
-* The `.huff` format is specific to this implementation.
-* Compression and decompression are performed in the browser.
-
-## Future Improvements
-
-* Store the code table in a smaller format than JSON.
-* Support additional file formats.
-* Add support for decoding existing `.huff` files.
-* Improve performance for large files.
-* Add Huffman Tree visualization.
-* Improve the user interface and mobile support.
+* Files can be up to 200 MB, because the whole file is held in memory.
+* Files are not encrypted. Anyone with this tool can open a `.huff` file.
+* The learning tab takes up to 1,000 characters.
 
 ## Author
 

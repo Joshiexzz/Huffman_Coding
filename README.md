@@ -112,8 +112,6 @@ The 13 tests cover the heap, the codes, English and Nepali text, empty files, fi
 
 **Abhinav Joshi**
 
-
-
 GitHub: [Joshiexzz](https://github.com/Joshiexzz)
 
 ## License

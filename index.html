@@ -9,6 +9,7 @@
         /* Global styles */
         body {
             font-family: 'Poppins', sans-serif;
+            background-color: #14231a; /* shown if the picture can't load */
             background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
             background-size: cover;
             background-position: center;
@@ -96,6 +97,14 @@
             display: none;
         }
 
+        /* File size results */
+        #stats {
+            display: none;
+            margin: 30px 0 0;
+            text-align: center;
+            font-weight: 600;
+        }
+
         /* Display Huffman codes section */
         #huffmanCodes {
             background-color: rgba(255, 255, 255, 0.9);
@@ -108,7 +117,8 @@
             display: none;
             text-align: left;
             font-family: 'Courier New', Courier, monospace;
-            overflow-x: auto;
+            overflow: auto;
+            max-height: 300px;
         }
 
         #huffmanCodes h3 {
@@ -227,6 +237,8 @@
 
         <div class="loader" id="loader"></div>
 
+        <p id="stats" role="status"></p>
+
         <div id="huffmanCodes">
             <h3>Huffman Codes:</h3>
             <!-- Huffman codes will be displayed here -->
@@ -238,10 +250,6 @@
     </div>
 
     <script src="huffman.js"></script>
-    <script>
-        document.getElementById('fileInput').addEventListener('change', handleFileUpload);
-        // The download button's functionality is now handled in the huffman.js file
-    </script>
 </body>
 </html>
 

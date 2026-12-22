@@ -98,7 +98,9 @@ function buildFrequencyMap(text) {
   function generateHuffmanCodes(root, prefix = "", codes = {}) {
     if (!root) return codes
     if (root.char !== null) {
-      codes[root.char] = prefix
+      // If the file has only one distinct character, the root is also the only leaf
+      // and its prefix is empty. Give it the code "0" so it can be decoded again.
+      codes[root.char] = prefix || "0"
     }
     generateHuffmanCodes(root.left, prefix + "0", codes)
     generateHuffmanCodes(root.right, prefix + "1", codes)
@@ -170,18 +172,25 @@ function buildFrequencyMap(text) {
     const reader = new FileReader()
     reader.onload = (e) => {
       const fileContent = e.target.result
+      if (fileContent.length === 0) {
+        showMessage("This file is empty, so there is nothing to compress.")
+        return
+      }
+
       const { encodedBytes, huffmanCodes, padding } = huffmanEncode(fileContent)
   
       // Prepare metadata
-      const serializedCodes = serializeHuffmanCodes(huffmanCodes)
-      const metadataLength = new Uint32Array([serializedCodes.length])
+      // The length must be counted in bytes, not characters: a Nepali letter is
+      // 1 character in JavaScript but takes 3 bytes in UTF-8.
+      const codesBytes = new TextEncoder().encode(serializeHuffmanCodes(huffmanCodes))
+      const metadataLength = new Uint32Array([codesBytes.length])
       const paddingInfo = new Uint8Array([padding])
   
       // Combine metadata and encoded data
       const combinedData = new Uint8Array(4 + 1 + metadataLength[0] + encodedBytes.length)
       combinedData.set(new Uint8Array(metadataLength.buffer), 0)
       combinedData.set(paddingInfo, 4)
-      combinedData.set(new TextEncoder().encode(serializedCodes), 5)
+      combinedData.set(codesBytes, 5)
       combinedData.set(encodedBytes, 5 + metadataLength[0])
   
       // Save compressed file as .huff
@@ -191,7 +200,8 @@ function buildFrequencyMap(text) {
       downloadLink.download = "compressed.huff"
       downloadLink.click()
   
-      // Show the Huffman codes on the page
+      // Show the sizes and the Huffman codes on the page
+      displayStats(file.size, combinedData.length)
       displayHuffmanCodes(huffmanCodes)
   
       // Enable the download decoded button
@@ -224,14 +234,43 @@ function buildFrequencyMap(text) {
     decodedLink.click()
   }
   
+  // Show a short message under the buttons and hide any earlier results
+  function showMessage(message) {
+    document.getElementById("stats").textContent = message
+    document.getElementById("stats").style.display = "block"
+    document.getElementById("huffmanCodes").style.display = "none"
+    document.getElementById("downloadButton").style.display = "none"
+  }
+  
+  // Compare the original size with the full .huff size (code table included)
+  function displayStats(originalSize, compressedSize) {
+    const change = (1 - compressedSize / originalSize) * 100
+    const result =
+      change >= 0
+        ? `${change.toFixed(1)}% smaller`
+        : `${Math.abs(change).toFixed(1)}% larger, because the code table takes more space than it saves in a small file`
+    const statsDiv = document.getElementById("stats")
+    statsDiv.textContent =
+      `Original: ${originalSize.toLocaleString("en-US")} bytes | ` +
+      `Compressed: ${compressedSize.toLocaleString("en-US")} bytes | ${result}`
+    statsDiv.style.display = "block"
+  }
+  
+  // Spaces and line breaks are invisible, so show a name for them instead
+  function characterLabel(char) {
+    const names = { " ": "space", "\n": "new line", "\r": "carriage return", "\t": "tab" }
+    return names[char] || char
+  }
+  
   function displayHuffmanCodes(codes) {
     const codesDiv = document.getElementById("huffmanCodes")
     codesDiv.innerHTML = "<h3>Huffman Codes:</h3>"
     for (const [char, code] of Object.entries(codes)) {
       const p = document.createElement("p")
-      p.textContent = `${char}: ${code}`
+      p.textContent = `${characterLabel(char)}: ${code}`
       codesDiv.appendChild(p)
     }
+    codesDiv.style.display = "block"
   }
   
   // Handle file upload

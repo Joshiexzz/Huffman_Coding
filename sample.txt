@@ -1,0 +1,19 @@
+HUFFMAN CODING SAMPLE FILE
+
+Huffman coding is a lossless way to make text smaller. It counts how often each character appears, then gives short codes to common characters and longer codes to rare ones. In English, letters such as e, t and a appear far more often than letters such as q, x and z, so the common letters get codes of only three or four bits instead of the usual eight.
+
+The method was published by David A. Huffman in 1952, while he was a student at MIT. It is still used today as one step inside well known formats such as ZIP, PNG and JPEG.
+
+The steps are simple. First, count every character in the text. Next, put each character into a min heap, with the count as its priority. Then take out the two nodes with the lowest counts, join them under a new parent node, and put the parent back into the heap. Repeat this until only one node is left. That last node is the root of the Huffman tree.
+
+To find the code of a character, walk from the root down to its leaf. Every step to the left adds a 0 and every step to the right adds a 1. Characters that appear often end up close to the root, so their codes are short. Rare characters end up deep in the tree, so their codes are long.
+
+No code is ever the start of another code. This means the decoder can read the bits one by one and always knows when a character is complete, without any separators between them. When the last bit has been read, the original text is back, exactly as it was.
+
+A small example makes this easier to see. Take the word "banana". It has three a's, two n's and one b. The heap first gives back the b and the n, because they have the lowest counts, and joins them under a node with a count of three. That node is then joined with the a, which also has a count of three, and the tree is finished. The letter a gets a code with one bit, while the other two letters get codes with two bits each. The whole word now needs nine bits. Stored in the usual way, with eight bits for every letter, it would need forty eight.
+
+The decoder needs to know which code belongs to which character, so the table of codes has to be saved together with the compressed bits. This table takes some space of its own. In a very small file the table can be larger than the space that was saved, and the result is then bigger than the original. In a longer file the table hardly matters, because its size depends on how many different characters there are and not on how long the text is.
+
+Computers store files in whole bytes, but the compressed bits rarely fill the last byte exactly. The encoder adds a few extra zeros at the end and writes down how many it added. The decoder reads that number and ignores the extra zeros. Without this step, it could mistake them for one more character.
+
+Huffman coding works best when some characters are much more common than others. If every character appeared equally often, all the codes would have about the same length and there would be little to gain. Ordinary writing is far from equal, in English and in Nepali alike, and that is why the method works so well on it. It also never loses anything. The text that comes out is the same as the text that went in, down to the last space and the last full stop.
